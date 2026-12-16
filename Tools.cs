@@ -64,23 +64,24 @@ partial class Mode {
  static string State(bool? b){return b.HasValue?(b.Value?"已启用":"未启用"):"待核实";}
  static void Refresh(){
   string old=test?"Auto":Original();
-  T("Backup").Text=old==null?"首次修改前自动备份":"原配置  ·  "+old;
+  T("Backup").Text=old==null?"首次修改前自动备份":"已备份原配置  ·  "+old;
   B("Restore").IsEnabled=old!=null&&Decode(old)!=saved;
   T("Result").Text=!firmware?"先检查 BIOS 虚拟化":live?"未发现监控程序占用迹象":saved==true?"已设置游戏模式，请先重启验证":"可能存在 Hyper-V 冲突";
   T("Advice").Text=!firmware?"在任务管理器的 CPU 页面确认虚拟化状态，按厂商说明检查 Intel VT-x 或 AMD SVM。":live?"若仍有弹窗，先退出模拟器或沙盒，再按腾讯指引核对 VT-d 或 IOMMU。无需重复关闭 Hyper-V。":"如果游戏提示虚拟化未开启或被占用，可重启对照测试。仅凭监控程序运行无法确定原因。";
   T("Facts").Text="CPU 虚拟化  "+(firmware?"可用":"待核实")+"     VBS  "+State(vbs)+"\nWindows 监控程序  "+(live?"未运行":"运行中");
   B("Fix").IsEnabled=firmware&&!live;
-  B("Fix").Content=!firmware?"请先核对固件设置":live?"无需切换":saved==true?"确认重启":"一键修复  ·  切换到游戏模式";
+  B("Fix").Content=!firmware?"请先核对固件设置":live?"无需切换":saved==true?"确认重启":"切换到游戏模式";
   T("Secure").Text="TPM 2.0  "+State(tpm)+"     安全启动  "+State(secure);
   string result=tpm==false||secure==false?"存在未启用项":tpm==null||secure==null?"信息不全，请手动核实":"两项检查通过";
   T("Val").Text=result+"。遇到 VAN 9001 或 9003 时请核对 TPM 和安全启动，其他限制请按具体错误码排查。";
   T("War").Text=result+"。战区要求 TPM 2.0 和安全启动，切换 Hyper-V 无法替代这两项设置。";
  }
  static void Page(int index){
+  T("Heading").Text=new[]{"启动模式","三角洲行动","游戏检查"}[index];
   for(int i=0;i<3;i++){
    var tab=B(new[]{"Home","Delta","Compat"}[i]);
-   tab.Background=ColorOf(i==index?"#1061DF":"#FFFFFF");
-   tab.Foreground=ColorOf(i==index?"#FFFFFF":"#405774");tab.BorderBrush=tab.Background;
+   tab.Background=ColorOf(i==index?"#DFE9FF":"#F4F7FC");
+   tab.Foreground=ColorOf(i==index?"#1146C7":"#405774");tab.BorderBrush=tab.Background;
    var view=(FrameworkElement)w.FindName(new[]{"Modes","Guide","Checks"}[i]);
    view.Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
    if(i==index&&!test&&SystemParameters.ClientAreaAnimation)view.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(155)));
@@ -109,7 +110,7 @@ partial class Mode {
   menu.Items.Add("游戏模式",null,(o,e)=>Switch(true));
   menu.Items.Add("开发模式",null,(o,e)=>Switch(false));
   menu.Items.Add("退出",null,(o,e)=>w.Close());
-  tray=new Forms.NotifyIcon{Text="DeltaVT 2.0",Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),ContextMenuStrip=menu,Visible=true};
+  tray=new Forms.NotifyIcon{Text="DeltaVT 2.1",Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),ContextMenuStrip=menu,Visible=true};
   tray.DoubleClick+=(o,e)=>ShowMain();
   w.Closed+=(o,e)=>{tray.Dispose();menu.Dispose();};
  }
@@ -123,7 +124,7 @@ partial class Mode {
   live=false;firmware=true;secure=true;tpm=null;Refresh();
   if(!T("Val").Text.Contains("信息不全"))throw new Exception("unknown");
   tpm=false;Refresh();if(!T("War").Text.Contains("未启用"))throw new Exception("TPM");
-  tpm=true;vbs=true;Refresh();B("Update").Content="v2.0.0 · 检查更新";
+  tpm=true;vbs=true;Refresh();B("Update").Content="v2.1.0 · 检查更新";
   if(!T("War").Text.Contains("通过"))throw new Exception("requirements");
   CreateTray();
   if(!tray.Visible||tray.ContextMenuStrip.Items.Count!=4)throw new Exception("tray");

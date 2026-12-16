@@ -1,8 +1,8 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="DeltaVT 2.0 · 虚拟化助手" Width="572" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" Background="White" FontFamily="Microsoft YaHei UI" Foreground="#152034" FontSize="14">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="DeltaVT 2.1 · 虚拟化助手" Width="754" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" Background="White" FontFamily="Microsoft YaHei UI" Foreground="#152034" FontSize="14">
 <Window.Resources>
 <Style TargetType="Button">
-<Setter Property="Background" Value="#1061DF"/><Setter Property="Foreground" Value="White"/>
-<Setter Property="BorderBrush" Value="#1061DF"/><Setter Property="Height" Value="46"/>
+<Setter Property="Background" Value="#124CE5"/><Setter Property="Foreground" Value="White"/>
+<Setter Property="BorderBrush" Value="#124CE5"/><Setter Property="Height" Value="46"/>
 <Setter Property="RenderTransformOrigin" Value=".5,.5"/>
 <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
 <Border CornerRadius="12" BorderThickness="1.5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
@@ -11,43 +11,56 @@
 </Style>
 <Style TargetType="Path"><Setter Property="Stroke" Value="#1265ED"/><Setter Property="StrokeThickness" Value="2"/><Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/><Setter Property="StrokeLineJoin" Value="Round"/><Setter Property="Width" Value="24"/><Setter Property="Height" Value="24"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
 </Window.Resources>
-<StackPanel Name="Panel" Margin="26,18,26,18">
-<DockPanel><Button Name="Update" DockPanel.Dock="Right" Height="32" Width="165" FontSize="12" Background="#F2F6FF" Foreground="#1954BB" BorderBrush="Transparent" Content="正在检查更新"/>
-<TextBlock Text="DeltaVT" FontSize="25" FontWeight="Bold"/></DockPanel>
-<UniformGrid Rows="1" Margin="0,14,0,0">
-<Button Name="Home" Content="启动模式" Height="38"/>
-<Button Name="Delta" Content="三角洲行动" Height="38"/>
-<Button Name="Compat" Content="游戏检查" Height="38"/>
-</UniformGrid>
-<Border Background="#F4F6FA" CornerRadius="13" Margin="0,14,0,16" Padding="16,11">
-<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<StackPanel><TextBlock Text="当前状态" Foreground="#55657A"/><TextBlock Name="Now" FontWeight="SemiBold" FontSize="18" Margin="0,4,0,0"/></StackPanel>
-<Border Grid.Column="1" Background="#D9DFEA"/>
-<StackPanel Grid.Column="2" Margin="22,0,0,0"><TextBlock Text="默认启动配置" Foreground="#55657A"/><TextBlock Name="Next" FontWeight="SemiBold" FontSize="18" Margin="0,4,0,0"/></StackPanel></Grid></Border>
-<Grid Height="304">
+<Grid Name="Panel" Margin="0" Background="White">
+<Grid.ColumnDefinitions><ColumnDefinition Width="184"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="#F4F7FC" Padding="14,24,14,18">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal" Margin="6,0,0,32"><Image Name="Brand" Width="39" Height="39" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="DeltaVT" Margin="10,0,0,0" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/></StackPanel>
+<TextBlock Text="工作区" Foreground="#637590" FontSize="12" Margin="12,0,0,9"/>
+<Button Name="Home" AutomationProperties.Name="启动模式" Height="43" Margin="0,0,0,4"><StackPanel Orientation="Horizontal" Width="130"><Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Data="M4 5h16M4 12h16M4 19h16 M9 3v4 M15 10v4 M9 17v4" StrokeThickness="1.7" RenderTransformOrigin=".5,.5"><Path.RenderTransform><ScaleTransform ScaleX=".83" ScaleY=".83"/></Path.RenderTransform></Path><TextBlock Text="启动模式" Margin="11,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+<Button Name="Delta" AutomationProperties.Name="三角洲行动" Height="43" Margin="0,0,0,4"><StackPanel Orientation="Horizontal" Width="130"><Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Data="M12 3 2 20h20Z M12 10v4 M12 17h.01" StrokeThickness="1.7" RenderTransformOrigin=".5,.5"><Path.RenderTransform><ScaleTransform ScaleX=".83" ScaleY=".83"/></Path.RenderTransform></Path><TextBlock Text="三角洲行动" Margin="11,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+<Button Name="Compat" AutomationProperties.Name="游戏检查" Height="43"><StackPanel Orientation="Horizontal" Width="130"><Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Data="M3 4h18v13H3z M12 17v4 M8 21h8 M8 10l3 3 5-5" StrokeThickness="1.7" RenderTransformOrigin=".5,.5"><Path.RenderTransform><ScaleTransform ScaleX=".83" ScaleY=".83"/></Path.RenderTransform></Path><TextBlock Text="游戏检查" Margin="11,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom">
+<Button Name="Tray" Height="38" Content="收至托盘" Background="White" Foreground="#1753BC" BorderBrush="#DEE6F2"/>
+<Button Name="Update" Height="32" Margin="0,8,0,0" FontSize="12" Background="Transparent" Foreground="#526583" BorderBrush="Transparent" Content="正在检查更新"/>
+</StackPanel><Border/>
+</DockPanel>
+</Border>
+<StackPanel Grid.Column="1" Margin="26,21,26,17">
+<TextBlock Name="Heading" FontSize="24" FontWeight="Bold" Margin="0,0,0,16"/>
+<Border CornerRadius="18" Padding="20,16" Margin="0,0,0,20">
+<Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.6"><GradientStop Color="#124DDF" Offset="0"/><GradientStop Color="#1037B6" Offset="1"/></LinearGradientBrush></Border.Background>
+<Grid>
+<Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="1"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Text="当前系统" Foreground="#D3E4FF" FontSize="13"/><TextBlock Name="Now" Foreground="White" FontWeight="SemiBold" FontSize="19" Margin="0,5,0,0"/></StackPanel>
+<Border Grid.Column="1" Background="#4CFFFFFF"/>
+<StackPanel Grid.Column="2" Margin="24,0,0,0"><TextBlock Text="默认启动配置" FontSize="13" Foreground="#D3E4FF"/><TextBlock Name="Next" Foreground="White" FontWeight="SemiBold" FontSize="19" Margin="0,5,0,0"/></StackPanel></Grid></Border>
+<Grid Height="313">
 <StackPanel Name="Modes">
 <TextBlock Text="选择默认模式" FontWeight="SemiBold" FontSize="16"/>
-<Grid Margin="0,10,0,10"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-<Button Name="Game" Height="110" Foreground="#152034" AutomationProperties.Name="游戏模式">
-<StackPanel Width="208"><DockPanel><TextBlock Name="G" DockPanel.Dock="Right" Foreground="#0956C8" FontSize="12" VerticalAlignment="Center"/><Path Data="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5 M6 11 H10 M8 9 V13 M15 12 h.01 M18 10 h.01"/></DockPanel>
-<TextBlock Text="游戏模式" FontWeight="SemiBold" FontSize="17" Margin="0,10,0,4"/><TextBlock Text="三角洲行动 · 关闭 Hyper-V" FontSize="13" Foreground="#45556D"/></StackPanel></Button>
-<Button Grid.Column="2" Name="Dev" Height="110" Foreground="#152034" AutomationProperties.Name="开发模式">
-<StackPanel Width="208"><DockPanel><TextBlock Name="D" DockPanel.Dock="Right" Foreground="#0956C8" FontSize="12" VerticalAlignment="Center"/><Path Data="M18 16 l4 -4 -4 -4 M6 8 l-4 4 4 4 M14.5 4 l-5 16"/></DockPanel>
-<TextBlock Text="开发模式" FontWeight="SemiBold" FontSize="17" Margin="0,10,0,4"/><TextBlock Text="WSL2 · Docker · Hyper-V" FontSize="13" Foreground="#45556D"/></StackPanel></Button>
+<Grid Margin="0,12,0,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Button Name="Game" Height="120" Foreground="#152034" AutomationProperties.Name="游戏模式">
+<StackPanel Width="195"><DockPanel><TextBlock Name="G" DockPanel.Dock="Right" Foreground="#0956C8" FontSize="12" VerticalAlignment="Center"/><Path Data="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5 M6 11 H10 M8 9 V13 M15 12 h.01 M18 10 h.01"/></DockPanel>
+<TextBlock Text="游戏模式" FontWeight="SemiBold" FontSize="17" Margin="0,10,0,4"/><TextBlock Text="关闭 Hyper-V" FontSize="13" Foreground="#45556D"/></StackPanel></Button>
+<Button Grid.Column="2" Name="Dev" Height="120" Foreground="#152034" AutomationProperties.Name="开发模式">
+<StackPanel Width="195"><DockPanel><TextBlock Name="D" DockPanel.Dock="Right" Foreground="#0956C8" FontSize="12" VerticalAlignment="Center"/><Path Data="M18 16 l4 -4 -4 -4 M6 8 l-4 4 4 4 M14.5 4 l-5 16"/></DockPanel>
+<TextBlock Text="开发模式" FontWeight="SemiBold" FontSize="17" Margin="0,10,0,4"/><TextBlock Text="WSL2 与 Docker" FontSize="13" Foreground="#45556D"/></StackPanel></Button>
 </Grid>
-<TextBlock Name="Hint" TextWrapping="Wrap" LineHeight="22" Height="52" Foreground="#495973"/>
+<TextBlock Name="Hint" TextWrapping="Wrap" LineHeight="22" Height="56" Foreground="#495973"/>
 <Button Name="Apply" FontWeight="SemiBold" Margin="0,10,0,0"/>
 </StackPanel>
 <StackPanel Name="Guide" Visibility="Collapsed">
-<TextBlock Text="三角洲行动  /  CPU 虚拟化提示" FontSize="18" FontWeight="SemiBold"/>
+<TextBlock Text="CPU 虚拟化诊断" FontSize="18" FontWeight="SemiBold"/>
 <TextBlock Name="Result" Foreground="#1059C9" Margin="0,10,0,7" FontSize="16" FontWeight="SemiBold"/>
 <TextBlock Name="Advice" TextWrapping="Wrap" LineHeight="22" Height="54"/>
 <TextBlock Name="Facts" Foreground="#53647C" TextWrapping="Wrap" LineHeight="22" Height="56"/>
 <Border Background="#F3F6FA" Padding="12,8" CornerRadius="10"><TextBlock Text="游戏模式会影响 WSL2、Docker 和依赖虚拟化的安全保护。首次写入前会保存原配置，重启后再进游戏验证。" TextWrapping="Wrap" LineHeight="21" FontSize="13"/></Border>
-<Button Name="Fix" Margin="0,10,0,0" FontWeight="SemiBold"/>
+<Button Name="Fix" Margin="0,14,0,0" FontWeight="SemiBold"/>
 </StackPanel>
 <StackPanel Name="Checks" Visibility="Collapsed">
-<TextBlock Text="游戏环境检查" FontSize="18" FontWeight="SemiBold"/>
+<TextBlock Text="安全启动与 TPM" FontSize="18" FontWeight="SemiBold"/>
 <TextBlock Name="Secure" Margin="0,9,0,10" Foreground="#175BC2" TextWrapping="Wrap"/>
 <Border Background="#F4F6FA" CornerRadius="12" Padding="14,10"><StackPanel>
 <TextBlock Text="无畏契约  /  Windows 11" FontWeight="SemiBold"/>
@@ -57,9 +70,8 @@
 <TextBlock Name="War" Margin="0,5,0,0" TextWrapping="Wrap" LineHeight="21"/></StackPanel></Border>
 <TextBlock Text="仅核对部分系统要求，无法保证游戏启动。请以游戏报错和发行商最新指引为准。" TextWrapping="Wrap" Foreground="#52657F" FontSize="13"/>
 </StackPanel></Grid>
-<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="120"/><ColumnDefinition Width="116"/></Grid.ColumnDefinitions>
+<Border BorderBrush="#E4EAF4" BorderThickness="0,1,0,0" Padding="0,10,0,0"><DockPanel>
+<Button Name="Restore" DockPanel.Dock="Right" Height="36" Width="114" Content="恢复原配置" FontSize="13" Background="#EBF3FF" Foreground="#1058BE" BorderBrush="Transparent"/>
 <TextBlock Name="Backup" FontSize="13" VerticalAlignment="Center" Foreground="#52657F"/>
-<Button Grid.Column="1" Name="Restore" Height="38" Content="恢复原配置" Background="#EBF3FF" Foreground="#1058BE" BorderBrush="Transparent"/>
-<Button Grid.Column="2" Name="Tray" Height="38" Content="收至托盘" Background="White" Foreground="#1058BE" BorderBrush="Transparent"/>
-</Grid>
-</StackPanel></Window>
+</DockPanel></Border>
+</StackPanel></Grid></Window>

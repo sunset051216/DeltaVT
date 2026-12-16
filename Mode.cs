@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("DeltaVT")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 
 partial class Mode {
  static Window w;
@@ -73,7 +73,7 @@ partial class Mode {
  }
  static void Select(bool game){
   choice=game;
-  T("Now").Text=live?"未检测到监控程序":"监控程序运行中";
+  T("Now").Text=live?"监控程序未运行":"监控程序运行中";
   T("Next").Text=saved.HasValue?Label(saved.Value):"系统默认";
   Card("Game",game);Card("Dev",!game);
   T("Hint").Text=game?"游戏模式会停用 WSL2、Docker 和依赖 Hyper-V 的安全保护。仅建议在确认有虚拟化冲突时使用。":"允许 Hyper-V 自动启动，供 WSL2 和 Docker 使用。三角洲行动可能再次提示虚拟化冲突。";
@@ -161,8 +161,8 @@ partial class Mode {
  static void Snapshot(string path){
   w.UpdateLayout();
   var panel=(FrameworkElement)w.FindName("Panel");
-  var bmp=new RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth+52),(int)Math.Ceiling(panel.ActualHeight+36),96,96,PixelFormats.Pbgra32);
-  bmp.Render(w);
+  var bmp=new RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth*2),(int)Math.Ceiling(panel.ActualHeight*2),192,192,PixelFormats.Pbgra32);
+  bmp.Render(panel);
   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
   using(var f=File.Create(path))png.Save(f);
  }
@@ -180,6 +180,10 @@ partial class Mode {
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(stream);
    B("Game").Click+=(o,e)=>Select(true);B("Dev").Click+=(o,e)=>Select(false);B("Apply").Click+=(o,e)=>Apply();
    foreach(string id in new[]{"Game","Dev","Apply"})Motion(B(id));
+   using(var icon=Assembly.GetExecutingAssembly().GetManifestResourceStream("Mode.ico")){
+    var image=new IconBitmapDecoder(icon,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames;
+    ((Image)w.FindName("Brand")).Source=image[image.Count-1];
+   }
    Bind();
    if(test){Verify();return 0;}
    live=RunningGame();firmware=!live || FirmwareEnabled();saved=Read();Select(saved.HasValue?saved.Value:live);
