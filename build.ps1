@@ -1,0 +1,8 @@
+$ErrorActionPreference="Stop"
+Set-Location -LiteralPath $PSScriptRoot
+$fw="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
+& "$fw\csc.exe" /nologo /target:winexe /platform:x64 /win32icon:Mode.ico /resource:Main.xaml /r:"$fw\WPF\PresentationFramework.dll" /r:"$fw\WPF\PresentationCore.dll" /r:"$fw\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Management.dll /out:DeltaVT.exe Mode.cs
+if($LASTEXITCODE){throw 'Build failed'}
+$p=Start-Process -FilePath .\DeltaVT.exe -ArgumentList '--test' -WindowStyle Hidden -Wait -PassThru
+if($p.ExitCode -ne 0){throw (Get-Content test-error.txt -Raw)}
+Write-Output 'Build and tests passed'
