@@ -110,7 +110,7 @@ partial class Mode {
   menu.Items.Add("游戏模式",null,(o,e)=>Switch(true));
   menu.Items.Add("开发模式",null,(o,e)=>Switch(false));
   menu.Items.Add("退出",null,(o,e)=>w.Close());
-  tray=new Forms.NotifyIcon{Text="DeltaVT 2.1",Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),ContextMenuStrip=menu,Visible=true};
+  tray=new Forms.NotifyIcon{Text="DeltaVT "+current.ToString(3),Icon=System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath),ContextMenuStrip=menu,Visible=true};
   tray.DoubleClick+=(o,e)=>ShowMain();
   w.Closed+=(o,e)=>{tray.Dispose();menu.Dispose();};
  }
@@ -124,7 +124,7 @@ partial class Mode {
   live=false;firmware=true;secure=true;tpm=null;Refresh();
   if(!T("Val").Text.Contains("信息不全"))throw new Exception("unknown");
   tpm=false;Refresh();if(!T("War").Text.Contains("未启用"))throw new Exception("TPM");
-  tpm=true;vbs=true;Refresh();B("Update").Content="v2.1.0 · 检查更新";
+  tpm=true;vbs=true;Refresh();B("Update").Content="v"+current.ToString(3)+" · 检查更新";
   if(!T("War").Text.Contains("通过"))throw new Exception("requirements");
   CreateTray();
   if(!tray.Visible||tray.ContextMenuStrip.Items.Count!=4)throw new Exception("tray");

@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="DeltaVT 2.1 · 虚拟化助手" Width="754" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" Background="White" FontFamily="Microsoft YaHei UI" Foreground="#152034" FontSize="14">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="DeltaVT 2.1.1 · 虚拟化助手" Width="754" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen" Background="White" FontFamily="Microsoft YaHei UI" Foreground="#152034" FontSize="14">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="Background" Value="#124CE5"/><Setter Property="Foreground" Value="White"/>

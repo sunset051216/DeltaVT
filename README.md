@@ -1,10 +1,16 @@
-﻿# DeltaVT 2.1
+﻿# DeltaVT 2.1.1
 
 在同一台 Windows 电脑上玩三角洲、用 WSL2 写代码？先查看当前虚拟化状态，再决定是否切换下次启动配置。
 
 **[下载 Windows x64 免安装版](https://github.com/sunset051216/DeltaVT/releases/latest/download/DeltaVT-win-x64.zip)** · [三角洲行动专题](DeltaForce.md) · [版本与校验值](https://github.com/sunset051216/DeltaVT/releases/latest)
 
 ![模拟诊断示例](delta.png)
+
+## 从旧版升级
+
+2.1.1 修复旧版「未能创建 SSL/TLS 安全通道」：更新检查和安装都使用 Windows 的默认 TLS 策略，网络暂时超时会重试一次。系统安全设置、证书校验与更新签名校验不变。
+
+如果 2.0 或 2.1.0 本身无法检查更新，请从上方链接手动下载一次，核对 ZIP 的 SHA-256，退出旧版后解压到新文件夹并打开新版。无需修改注册表或安装根证书。
 
 ## 第一次使用
 
@@ -33,7 +39,7 @@
 - 通过 BCDEdit 只改默认 Windows 项的 hypervisorlaunchtype，不改 BIOS、游戏或反作弊组件。存在一次性启动安排、目标异常或配置变化时会中止。
 - 备份存放在 HKLM\SOFTWARE\DeltaVT\Original 下，按启动项标识符区分。只保存首次修改前的单个值，后续切换不覆盖。没有完整 BCD 备份，也无法撤销 v1 或其他工具做过的更改。[BCDEdit 说明](https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set)
 - 启动时连接 GitHub Releases 检查稳定版。仅下载发布元数据，不上传诊断结果。网络故障不阻止本地功能。普通双击启动后可确认更新，普通权限进程重新检查最新版本，验证签名清单与 EXE 哈希后替换程序，旧版保留为 .bak。重新打开生效。目录需可写。直接以管理员身份启动时请手动升级。
-- 使用项目自签名 Authenticode 证书。Windows 可能提示未知发布者。请勿将该证书导入受信任根。更新清单使用 RSA-3072 和 SHA-256，内嵌公钥用于验证后续版本。首次下载请通过可信渠道核对文件。公钥证书 DeltaVT.cer 的 SHA-256 为 6BDEC0E8FEF6D7798E9736657A241C6786C3BFD5B3385A44240227F193EBCF45。
+- 使用项目自签名 Authenticode 证书。Windows 可能提示未知发布者。请勿将该证书导入受信任根。更新清单使用 RSA-3072 和 SHA-256，内嵌公钥用于验证后续版本。首次下载请通过可信渠道核对文件。公钥证书 DeltaVT.cer 的 SHA-256 为 A27406F3BD66F346D6CCF1BB3E33A31AA1FB309ABA5DD0BF0EBC07029443D157。
 
 ## 构建
 

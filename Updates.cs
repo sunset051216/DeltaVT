@@ -13,10 +13,27 @@ partial class Mode {
  const string releases="https://github.com/sunset051216/DeltaVT/releases/";
  static bool updating;
  static Version current=Assembly.GetExecutingAssembly().GetName().Version;
- static byte[] Download(string path,int limit){
+ static HttpWebRequest UpdateRequest(string path){
+  // TargetFramework in Mode.cs enables the OS TLS policy for both update processes.
   var req=(HttpWebRequest)WebRequest.Create(releases+path);
   req.UserAgent="DeltaVT/"+current.ToString(3);
-  req.Timeout=9000;req.ReadWriteTimeout=9000;
+  req.Timeout=15000;req.ReadWriteTimeout=15000;
+  return req;
+ }
+ static bool CanRetry(WebExceptionStatus status){
+  return status==WebExceptionStatus.Timeout||status==WebExceptionStatus.ConnectFailure||
+         status==WebExceptionStatus.ConnectionClosed||status==WebExceptionStatus.ReceiveFailure;
+ }
+ static byte[] Download(string path,int limit){
+  try{return DownloadOnce(path,limit);}
+  catch(WebException ex){
+   if(!CanRetry(ex.Status))throw;
+   // Only retry a transient transport error once, never bypass a TLS or signature failure.
+   return DownloadOnce(path,limit);
+  }
+ }
+ static byte[] DownloadOnce(string path,int limit){
+  var req=UpdateRequest(path);
   using(var response=req.GetResponse())
   using(var stream=response.GetResponseStream())
   using(var bytes=new MemoryStream()){
@@ -60,8 +77,13 @@ partial class Mode {
     updating=true;w.Close();
    }
   }catch(Exception e){
-   button.Content="更新失败 · 重试";
-   if(manual)MessageBox.Show(w,e.Message,"更新检查失败");
+   var web=e as WebException;
+   string detail=e.Message;
+   if(web!=null&&web.Status==WebExceptionStatus.Timeout)detail="连接 GitHub 超时，请稍后重试。";
+   if(web!=null&&(web.Status==WebExceptionStatus.SecureChannelFailure||web.Status==WebExceptionStatus.TrustFailure))
+    detail="无法与 GitHub 建立安全连接。请检查系统时间和网络连接，不要关闭证书验证。";
+   button.Content="检查失败 · 重试";
+   if(manual)MessageBox.Show(w,detail,"更新检查失败");
   }finally{button.IsEnabled=true;}
  }
  static void VerifyPayload(byte[] bytes,string hash){
@@ -87,6 +109,11 @@ partial class Mode {
   catch{File.Move(old,path);throw;}
  }
  static void UpdateTests(){
+  var req=UpdateRequest("latest/download/update.txt");
+  if(ServicePointManager.SecurityProtocol!=SecurityProtocolType.SystemDefault||
+     req.RequestUri.Scheme!=Uri.UriSchemeHttps)throw new Exception("update TLS policy");
+  if(!CanRetry(WebExceptionStatus.Timeout)||CanRetry(WebExceptionStatus.SecureChannelFailure)||
+     CanRetry(WebExceptionStatus.TrustFailure))throw new Exception("update retry policy");
   bool rejected=false;
   try{VerifyPayload(new byte[1],new string('a',64));}catch(InvalidDataException){rejected=true;}
   if(!rejected)throw new Exception("hash");
