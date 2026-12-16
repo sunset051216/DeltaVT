@@ -1,45 +1,42 @@
-﻿# DeltaVT
+﻿# DeltaVT 2.0
 
-给同时玩《三角洲行动》和使用 WSL2、Docker 的 Windows 用户。通过一个小窗口查看虚拟机监控程序的运行状态，选择下次启动时是否允许 Hyper-V 启动。
+在同一台 Windows 电脑上玩三角洲、用 WSL2 写代码？先查看当前虚拟化状态，再决定是否切换下次启动配置。
 
-**[下载 Windows x64 免安装版](https://github.com/sunset051216/DeltaVT/releases/latest/download/DeltaVT-win-x64.zip)** · [版本与校验值](https://github.com/sunset051216/DeltaVT/releases/latest) · [腾讯官方排障指引](https://gamesafe.qq.com/article/1181.shtml)
+**[下载 Windows x64 免安装版](https://github.com/sunset051216/DeltaVT/releases/latest/download/DeltaVT-win-x64.zip)** · [三角洲行动专题](DeltaForce.md) · [版本与校验值](https://github.com/sunset051216/DeltaVT/releases/latest)
 
-![DeltaVT 界面示例，尚未保存游戏模式](test.png)
+![模拟诊断示例](delta.png)
 
-## 先判断是否适用
+## 第一次使用
 
-适用于游戏提示 CPU 虚拟化未开启或被占用，且已确认 BIOS 虚拟化开启、Windows 虚拟机监控程序正在运行的情况。监控程序正在运行只能说明存在冲突可能。请通过重启前后的游戏表现验证。
+1. 面向 Windows 10/11 x64、.NET Framework 4.8、标准单系统 UEFI Windows。下载 ZIP，核对发布页的 SHA-256，解压后普通双击 DeltaVT.exe，再确认管理员权限。v1 用户需手动下载本版。
+2. 打开“三角洲行动”，根据固件、监控程序及 VBS 状态排查。只打开窗口不会修改启动配置。若没有相关报错，建议保留原设置。
+3. 确认保存后，应用会核对默认 Windows 启动项，首次修改前保存原值，写入后回读。重启另行确认。托盘右键可切换，双击图标返回窗口，关闭窗口退出。
+4. 需要回到原状态时点击“恢复原配置”，再手动重启。删除程序不会撤销配置。
 
-- 在任务管理器的「性能 → CPU」检查虚拟化。若显示已禁用，先按电脑厂商文档检查 BIOS 中的 VT-x 或 SVM，以及游戏要求的 VT-d 或 IOMMU。DeltaVT 不改固件。
-- 如果没有检测到监控程序，优先退出模拟器、沙盒和其他虚拟机软件，再参考官方指引。此时切换游戏模式未必有帮助。
-- 请在个人电脑上使用。需要依赖虚拟化的安全保护或受单位策略管理时，请保留开发模式。
+| 默认配置 | 影响 |
+| --- | --- |
+| 游戏模式 Off | 下次启动阻止 Windows 监控程序加载。WSL2、相关 Docker 后端、虚拟机及依赖虚拟化的安全保护可能无法工作 |
+| 开发模式 Auto | 允许监控程序启动，实际状态还取决于系统功能、策略和固件 |
+| 系统默认 | 没有显式设置 hypervisorlaunchtype。恢复此状态时只删除该字段 |
 
-## 使用
+![启动模式示例](test.png)
 
-1. 下载 ZIP 并解压。程序未签名，请先核对发布页的 SHA-256，确认来源后运行 DeltaVT.exe。Windows 会请求管理员权限。只打开窗口不会修改启动配置。
-2. 记下原来的「默认启动配置」。选中卡片后点击底部按钮，阅读影响并确认保存。选择「否」可稍后重启。
-3. 保存工作并选择 Windows 的「重启」。重新打开工具核对当前状态，再启动游戏验证。若无改善，请恢复原设置。
+## 其他游戏
 
-| 模式 | 写入的 hypervisorlaunchtype | 重启后的影响 |
-| --- | --- | --- |
-| 游戏 | Off | 阻止 Windows 虚拟机监控程序启动。WSL2、依赖它的 Docker 后端、虚拟机及基于虚拟化的安全保护可能无法工作 |
-| 开发 | Auto | 允许监控程序自动启动。相关组件、固件和安全策略仍需满足各自要求 |
+“游戏检查”读取安全启动和 TPM 2.0 启用状态，供 [无畏契约的 VAN 9001 / 9003](https://support.riotgames.com/en-us/riot/performance/vanguard-error-codes) 和 [使命召唤战区](https://support.activision.com/articles/trusted-platform-module-and-secure-boot/) 排查使用。只检查部分前置条件，不检测游戏安装、账号、驱动或实际对局。未知值显示待核实。请遵循对应游戏最新要求。
 
-**设置跨重启保留。删除程序不会还原设置。** 切回开发模式并重启即可重新允许 Hyper-V 启动。如果原先显示「系统默认」，表示启动项未显式指定该字段。Auto 是显式设置。需要精确恢复未指定状态时，仅在确认默认项仍为原来的 Windows 且该字段由本工具新增的情况下，在管理员终端运行以下命令并重启。
+![部分环境检查示例](games.png)
 
-```powershell
-bcdedit.exe /deletevalue "{default}" hypervisorlaunchtype
-```
+## 安全边界与备份
 
-## 适用范围与保护措施
+- 仅供个人设备排查。请勿在多系统、虚拟磁盘或组织管理的电脑上使用。无法确认系统盘完全解密时拒绝写入。请勿为运行工具关闭磁盘保护或安全启动。
+- 通过 BCDEdit 只改默认 Windows 项的 hypervisorlaunchtype，不改 BIOS、游戏或反作弊组件。存在一次性启动安排、目标异常或配置变化时会中止。
+- 备份存放在 HKLM\SOFTWARE\DeltaVT\Original 下，按启动项标识符区分。只保存首次修改前的单个值，后续切换不覆盖。没有完整 BCD 备份，也无法撤销 v1 或其他工具做过的更改。[BCDEdit 说明](https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set)
+- 启动时连接 GitHub Releases 检查稳定版。仅下载发布元数据，不上传诊断结果。网络故障不阻止本地功能。普通双击启动后可确认更新，普通权限进程重新检查最新版本，验证签名清单与 EXE 哈希后替换程序，旧版保留为 .bak。重新打开生效。目录需可写。直接以管理员身份启动时请手动升级。
+- 使用项目自签名 Authenticode 证书。Windows 可能提示未知发布者。请勿将该证书导入受信任根。更新清单使用 RSA-3072 和 SHA-256，内嵌公钥用于验证后续版本。首次下载请通过可信渠道核对文件。公钥证书 DeltaVT.cer 的 SHA-256 为 6BDEC0E8FEF6D7798E9736657A241C6786C3BFD5B3385A44240227F193EBCF45。
 
-- 面向 Windows 10/11 x64、UEFI 标准 Windows 启动项和 .NET Framework 4.8。仅在 Windows 11 x64 上验证过界面与实际读取。未完成跨机型或发布版写入重启测试。
-- 使用 WMI 读取状态，使用 BCDEdit 核对默认项标识符、系统盘及加载器路径。只设置默认 Windows 项的 hypervisorlaunchtype，写入后回读。不会创建额外启动项或修改游戏、反作弊组件、注册表和 Windows 可选功能。
-- 存在一次性启动安排、无法确认系统盘完全解密、默认项异常或无法确认配置时，程序会阻止相关操作。请勿为了运行工具而关闭 BitLocker 或安全启动。多系统、虚拟磁盘启动、非标准引导环境请勿使用。
-- 若保存后回读失败，请先核对启动配置。详见 [Microsoft BCDEdit 文档](https://learn.microsoft.com/windows-hardware/drivers/devtest/bcdedit--set) 和 [Hyper-V 冲突说明](https://learn.microsoft.com/troubleshoot/windows-client/application-management/virtualization-apps-not-work-with-hyper-v)。
+## 构建
 
-## 源码构建与测试
+Windows x64 PowerShell 执行 ./build.ps1，生成 out/DeltaVT.exe 并执行 --test。使用模拟数据测试启动项解析、诊断、恢复指令、窗口和无效更新，生成三张示例图。release.ps1 仅供持有对应私钥和 Windows SDK 的维护者发布使用。未在多台机器上完成写入重启验证。
 
-在 Windows x64 上进入源码目录，使用 PowerShell 执行 `./build.ps1`。脚本调用系统 .NET Framework 编译器生成 DeltaVT.exe，再运行 `DeltaVT.exe --test`。测试使用模拟启动项，覆盖模式选择、异常配置和固件状态，生成示例图 test.png，不写入系统启动配置。重新构建前请关闭正在运行的程序。
-
-独立第三方工具，与腾讯及游戏发行方无隶属关系。界面图标改编自 [Lucide](https://github.com/lucide-icons/lucide)，许可见 [Lucide-LICENSE.txt](Lucide-LICENSE.txt)。
+独立第三方项目，与各游戏发行商无隶属关系。图标来自 [Lucide](https://github.com/lucide-icons/lucide)，见 [许可文件](Lucide-LICENSE.txt)。

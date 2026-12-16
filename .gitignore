@@ -2,3 +2,4 @@
 *.zip
 test-error.txt
 SHA256SUMS.txt
+out/

@@ -12,9 +12,9 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("DeltaVT")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
 
-class Mode {
+partial class Mode {
  static Window w;
  static bool live, choice, test, firmware;
  static bool? saved;
@@ -85,7 +85,10 @@ class Mode {
    B("Apply").IsEnabled=false;
   }
  }
- static string Command(bool game){return "/set "+target+" hypervisorlaunchtype "+(game?"off":"auto");}
+ static string Command(bool? game){
+  if(!game.HasValue)return "/deletevalue "+target+" hypervisorlaunchtype";
+  return "/set "+target+" hypervisorlaunchtype "+(game.Value?"off":"auto");
+ }
  static void EnsureUnchanged(){
   if(Read()!=saved)throw new Exception("启动设置已更改，请重新打开软件。");
  }
@@ -93,14 +96,16 @@ class Mode {
   if(test)return;
   try{
    EnsureUnchanged();
+   if(!B("Apply").IsEnabled)return;
    if(choice!=saved){
     if(MessageBox.Show(w,"将"+Label(choice)+"设为默认模式？\n\n"+T("Hint").Text+"\n\n设置会一直保留，直到你再次切换。","确认保存",MessageBoxButton.OKCancel,MessageBoxImage.Question,MessageBoxResult.Cancel)!=MessageBoxResult.OK)return;
     CheckDisk();
     EnsureUnchanged();
+    BackupFirst();
     Run("bcdedit.exe",Command(choice));
     saved=Read();
     if(saved!=choice)throw new Exception("保存后的启动项未通过验证，请重新打开窗口核对。");
-    Select(choice);
+    Select(choice);Refresh();
     if(live==choice){MessageBox.Show(w,"已保存。当前状态与所选模式一致。","DeltaVT");return;}
    }
    if(MessageBox.Show(w,"现在重启以应用"+Label(choice)+"？\n\n请先保存所有工作。选择“否”可稍后手动重启。","确认重启",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes){
@@ -143,35 +148,52 @@ class Mode {
   firmware=false;Select(true);
   if(B("Apply").IsEnabled)throw new Exception("firmware");
   firmware=true;live=false;saved=false;Select(true);
+  ExtraTests();
   w.Show();w.UpdateLayout();
+  Snapshot("test.png");
+  Page(1);Snapshot("delta.png");
+  Page(2);Snapshot("games.png");
+  w.Hide();
+  tray.ContextMenuStrip.Items[0].PerformClick();
+  if(!w.IsVisible)throw new Exception("restore window");
+  w.Close();
+ }
+ static void Snapshot(string path){
+  w.UpdateLayout();
   var panel=(FrameworkElement)w.FindName("Panel");
-  var bmp=new RenderTargetBitmap((int)panel.ActualWidth+60,(int)panel.ActualHeight+52,96,96,PixelFormats.Pbgra32);
+  var bmp=new RenderTargetBitmap((int)Math.Ceiling(panel.ActualWidth+52),(int)Math.Ceiling(panel.ActualHeight+36),96,96,PixelFormats.Pbgra32);
   bmp.Render(w);
   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-  using(var f=File.Create("test.png"))png.Save(f);
-  w.Close();
+  using(var f=File.Create(path))png.Save(f);
  }
  [STAThread] static int Main(string[] args){
   test=args.Length==1&&args[0]=="--test";
   try{
    if(!test&&!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)){
-    Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location){UseShellExecute=true,Verb="runas"});return 0;
+    using(var child=Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,"--managed"){UseShellExecute=true,Verb="runas"})){
+     child.WaitForExit();
+     if(child.ExitCode==21)InstallUpdate();
+     return 0;
+    }
    }
+   var app=new Application();
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(stream);
    B("Game").Click+=(o,e)=>Select(true);B("Dev").Click+=(o,e)=>Select(false);B("Apply").Click+=(o,e)=>Apply();
    foreach(string id in new[]{"Game","Dev","Apply"})Motion(B(id));
+   Bind();
    if(test){Verify();return 0;}
    live=RunningGame();firmware=!live || FirmwareEnabled();saved=Read();Select(saved.HasValue?saved.Value:live);
+   StartTools(args.Length==1 && args[0]=="--managed");
    if(SystemParameters.ClientAreaAnimation){
     var panel=(FrameworkElement)w.FindName("Panel");
     panel.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)));
     bool closing=false;
     w.Closing+=(o,e)=>{if(closing||!w.IsVisible)return;e.Cancel=true;closing=true;var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(120));fade.Completed+=(x,y)=>w.Close();panel.BeginAnimation(UIElement.OpacityProperty,fade);};
    }
-   w.ShowDialog();return 0;
+   app.Run(w);return updating?21:0;
   }catch(Exception ex){
    if(test)File.WriteAllText("test-error.txt",ex.ToString());
-   else if(!(ex is System.ComponentModel.Win32Exception && ((System.ComponentModel.Win32Exception)ex).NativeErrorCode==1223))MessageBox.Show(ex.Message,"无法打开模式切换");
+   else if(!(ex is System.ComponentModel.Win32Exception && ((System.ComponentModel.Win32Exception)ex).NativeErrorCode==1223))MessageBox.Show(ex.Message,"DeltaVT 操作未完成");
    return 1;
   }
  }
