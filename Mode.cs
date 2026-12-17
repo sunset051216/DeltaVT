@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Management;
@@ -12,7 +12,15 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("DeltaVT")]
-[assembly: AssemblyVersion("2.1.1.0")]
+#if LOCAL_RC
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.5")]
+[assembly: AssemblyInformationalVersion("2.2.0-rc.5")]
+#else
+[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyFileVersion("2.2.0.0")]
+[assembly: AssemblyInformationalVersion("2.2.0")]
+#endif
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 partial class Mode {
@@ -21,6 +29,19 @@ partial class Mode {
  static bool? saved;
  static string target;
  static string sys=Environment.SystemDirectory;
+#if LOCAL_RC
+ static readonly bool localRc=true;
+#else
+ static readonly bool localRc=false;
+#endif
+#if DIAGNOSTICS_PREVIEW
+ static readonly bool diagnosticsOnly=true;
+#else
+ static readonly bool diagnosticsOnly=false;
+#endif
+ static bool ProfileControls {get{return !diagnosticsOnly;}}
+ static bool StableRelease {get{return !localRc&&!diagnosticsOnly;}}
+ internal const string LocalCandidateVersion="2.2.0-rc.5";
  static string Run(string file,string args){
   var info=new ProcessStartInfo(Path.Combine(sys,file),args){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
   using(var p=Process.Start(info)){
@@ -68,8 +89,8 @@ partial class Mode {
  static TextBlock T(string id){return (TextBlock)w.FindName(id);}
  static Brush ColorOf(string hex){return (Brush)new BrushConverter().ConvertFromString(hex);}
  static void Card(string name,bool selected){
-  B(name).Background=ColorOf(selected?"#EDF5FF":"#FFFFFF");
-  B(name).BorderBrush=ColorOf(selected?"#1265ED":"#DDE3EB");
+  B(name).Background=ColorOf(selected?"#F1F0EE":"#FFFFFF");
+  B(name).BorderBrush=ColorOf(selected?"#6B5A51":"#DFDEDB");
   T(name.Substring(0,1)).Text=selected?"已选择":"";
  }
  static void Select(bool game){
@@ -126,38 +147,25 @@ partial class Mode {
   try{Parse(manager,loader);}catch(Exception){return;}
   throw new Exception("Unexpected acceptance: "+loader);
  }
- static void Verify(){
-  firmware=true;
-  const string id="{abcd1234-1234-1234-1234-123456789abc}";
-  string manager="default "+id+"\r\n";
-  string loader="identifier "+id+"\r\nosdevice partition="+Path.GetPathRoot(sys).TrimEnd('\\')+"\r\npath \\Windows\\system32\\winload.efi\r\n";
-  if(Parse(manager,loader)!=null)throw new Exception("system default");
-  Reject(manager+"bootsequence {test}",loader);
-  Reject(manager,loader.Replace("winload.efi","winload.exe"));
-  Reject(manager,loader.Replace("partition=","vhd="));
-  Reject(manager,loader.Replace(id,"{another}"));
-  Reject(manager,loader+"hypervisorlaunchtype unknown");
-  Reject("",loader);
-  foreach(bool a in new[]{true,false})foreach(bool b in new[]{true,false}){
-   live=a;saved=b;Select(b);
-   if(B("Apply").IsEnabled!=(a!=b))throw new Exception("state");
-   B(b?"Dev":"Game").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-   if(choice==b||!B("Apply").IsEnabled)throw new Exception("select");
-   if(Parse(manager,loader+"hypervisorlaunchtype "+(b?"Off":"Auto"))!=b ||
-      Command(b)!="/set "+id+" hypervisorlaunchtype "+(b?"off":"auto"))throw new Exception("parse");
-  }
-  firmware=false;Select(true);
-  if(B("Apply").IsEnabled)throw new Exception("firmware");
-  firmware=true;live=false;saved=false;Select(true);
-  ExtraTests();
-  w.Show();w.UpdateLayout();
-  Snapshot("test.png");
-  Page(1);Snapshot("delta.png");
-  Page(2);Snapshot("games.png");
-  w.Hide();
-  tray.ContextMenuStrip.Items[0].PerformClick();
-  if(!w.IsVisible)throw new Exception("restore window");
-  w.Close();
+ static void VerifyLegacyBootGuards(){
+  target=null;
+  try{
+   const string id="{abcd1234-1234-1234-1234-123456789abc}";
+   string manager="default "+id+"\r\n";
+   string loader="标识符 "+id+"\r\nosdevice partition="+Path.GetPathRoot(sys).TrimEnd('\\')+"\r\npath \\Windows\\system32\\winload.efi\r\n";
+   if(Parse(manager,loader)!=null)throw new Exception("system default");
+   Reject(manager+"bootsequence {test}",loader);
+   Reject(manager,loader.Replace("winload.efi","winload.exe"));
+   Reject(manager,loader.Replace("partition=","vhd="));
+   Reject(manager,loader.Replace(id,"{another}"));
+   Reject(manager,loader+"hypervisorlaunchtype unknown");
+   Reject("",loader);
+   foreach(bool b in new[]{true,false})
+    if(Parse(manager,loader+"hypervisorlaunchtype "+(b?"Off":"Auto"))!=b||
+       Command(b)!="/set "+id+" hypervisorlaunchtype "+(b?"off":"auto"))throw new Exception("parse");
+   if(Command(null)!="/deletevalue "+id+" hypervisorlaunchtype")throw new Exception("restore command");
+   foreach(var value in new bool?[]{true,false,null})if(Decode(Encode(value))!=value)throw new Exception("backup");
+  }finally{target=null;}
  }
  static void Snapshot(string path){
   w.UpdateLayout();
@@ -170,32 +178,19 @@ partial class Mode {
  [STAThread] static int Main(string[] args){
   test=args.Length==1&&args[0]=="--test";
   try{
-   if(!test&&!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator)){
-    using(var child=Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location,"--managed"){UseShellExecute=true,Verb="runas"})){
-     child.WaitForExit();
-     if(child.ExitCode==21)InstallUpdate();
-     return 0;
-    }
-   }
+   if(ProfileControls&&args.Length==1&&args[0]=="--inspect-next-boot")return InspectCandidateBoot();
+   ProfileChoice runProfile;
+   if(ProfileControls&&args.Length==1&&StartupProfileFlow.TryChoice(args[0],out runProfile))return ApplyStartupProfileInElevatedProcess(runProfile);
    var app=new Application();
    using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(stream);
-   B("Game").Click+=(o,e)=>Select(true);B("Dev").Click+=(o,e)=>Select(false);B("Apply").Click+=(o,e)=>Apply();
-   foreach(string id in new[]{"Game","Dev","Apply"})Motion(B(id));
    using(var icon=Assembly.GetExecutingAssembly().GetManifestResourceStream("Mode.ico")){
     var image=new IconBitmapDecoder(icon,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad).Frames;
     ((Image)w.FindName("Brand")).Source=image[image.Count-1];
    }
-   Bind();
-   if(test){Verify();return 0;}
-   live=RunningGame();firmware=!live || FirmwareEnabled();saved=Read();Select(saved.HasValue?saved.Value:live);
-   StartTools(args.Length==1 && args[0]=="--managed");
-   if(SystemParameters.ClientAreaAnimation){
-    var panel=(FrameworkElement)w.FindName("Panel");
-    panel.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(180)));
-    bool closing=false;
-    w.Closing+=(o,e)=>{if(closing||!w.IsVisible)return;e.Cancel=true;closing=true;var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(120));fade.Completed+=(x,y)=>w.Close();panel.BeginAnimation(UIElement.OpacityProperty,fade);};
-   }
-   app.Run(w);return updating?21:0;
+   w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width);
+   int result=PreviewMain(app,args);
+   if(result==0&&StableRelease&&updating)InstallUpdate();
+   return result;
   }catch(Exception ex){
    if(test)File.WriteAllText("test-error.txt",ex.ToString());
    else if(!(ex is System.ComponentModel.Win32Exception && ((System.ComponentModel.Win32Exception)ex).NativeErrorCode==1223))MessageBox.Show(ex.Message,"DeltaVT 操作未完成");
